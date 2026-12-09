@@ -1,5 +1,5 @@
 ---
-import { render } from "astro:content";
+import { getCollection, render } from "astro:content";
 import Markdown from "@components/common/Markdown.astro";
 import { Icon } from "astro-icon/components";
 import CoverImage from "@/components/common/CoverImage.astro";
@@ -17,6 +17,7 @@ import {
 } from "@/utils/projects-utils";
 import {
 	getFileDirFromPath,
+	getPostUrlBySlug,
 	removeFileExtension,
 	url,
 } from "@/utils/url-utils";
@@ -38,6 +39,18 @@ const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 
 const { title, description, published, tags, link, status } = entry.data;
+
+// 关联文章：posts 的 project 字段指向本项目 id 的文章
+const relatedPosts = (
+	await getCollection("posts", (post) => {
+		if (post.data.project !== entry.id) return false;
+		return import.meta.env.PROD ? post.data.draft !== true : true;
+	})
+).sort(
+	(a, b) =>
+		new Date(b.data.published).getTime() -
+		new Date(a.data.published).getTime(),
+);
 
 // OG 元数据用绝对 URL；页面内封面由 <CoverImage> 用原始 src + basePath 解析（同文章页）
 const coverOg = await resolveProjectImageAbsolute(
@@ -198,6 +211,42 @@ const visibleTags = tags || [];
           <Content />
         </Markdown>
       </div>
+
+      <!-- 关联文章 -->
+      {
+        relatedPosts.length > 0 && (
+          <div class="mb-6" data-pagefind-ignore>
+            <div class="text-lg font-bold text-90 mb-2">
+              {i18n(I18nKey.relatedPosts)}
+            </div>
+            <ul class="flex flex-col">
+              {relatedPosts.map((post) => (
+                <li>
+                  <a
+                    href={getPostUrlBySlug(post.id)}
+                    class="group flex items-center gap-3 px-3 py-2 rounded-lg transition-colors hover:bg-black/5 dark:hover:bg-white/5"
+                  >
+                    <Icon
+                      name="material-symbols:article-outline"
+                      class="shrink-0 text-lg text-(--primary)"
+                      aria-hidden="true"
+                    />
+                    <span class="flex-1 min-w-0 truncate text-sm font-medium transition-colors group-hover:text-(--primary)">
+                      {post.data.title}
+                    </span>
+                    <time
+                      datetime={post.data.published.toISOString()}
+                      class="shrink-0 text-xs text-30"
+                    >
+                      {formatDateToYYYYMMDD(post.data.published)}
+                    </time>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+      }
     </div>
   </div>
 </MainGridLayout>

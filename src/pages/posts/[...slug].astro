@@ -1,5 +1,5 @@
 ---
-import { render } from "astro:content";
+import { getCollection, render } from "astro:content";
 import Comment from "@components/comment/index.astro";
 import Markdown from "@components/common/Markdown.astro";
 import EncryptedPost from "@components/features/EncryptedPost.astro";
@@ -198,6 +198,13 @@ const jsonLd = {
 
 const relatedPosts = await getRelatedPosts(entry, 5);
 const seriesData = await getSeriesPosts(entry);
+
+// 文章可选地归属一个项目：按 posts 的 project 字段关联 projects 集合
+const projectEntry = entry.data.project
+	? ((await getCollection("projects")).find(
+			(project) => project.id === entry.data.project,
+		) ?? null)
+	: null;
 ---
 
 <MainGridLayout
@@ -407,6 +414,22 @@ const seriesData = await getSeriesPosts(entry);
             posts={seriesData.posts}
             currentPostId={entry.id}
           />
+        )
+      }
+
+      {
+        projectEntry && (
+          <a
+            href={url(`/projects/${projectEntry.id}/`)}
+            class="inline-flex items-center gap-2 my-3 px-3 py-1.5 rounded-lg bg-(--btn-plain-bg-hover) text-sm font-bold text-black/75 dark:text-white/75 hover:text-(--primary) transition"
+          >
+            <Icon
+              name="material-symbols:deployed-code-outline"
+              class="text-lg text-(--primary)"
+              aria-hidden="true"
+            />
+            {i18n(I18nKey.projects)}：{projectEntry.data.title}
+          </a>
         )
       }
 
