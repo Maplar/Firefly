@@ -56,6 +56,7 @@ interface Props {
 	ogImageHeight?: number;
 	ogImageAlt?: string;
 	hasWallpaper?: boolean;
+	noIndex?: boolean;
 }
 
 let {
@@ -69,6 +70,7 @@ let {
 	ogImageHeight: propsOgImageHeight,
 	ogImageAlt: propsOgImageAlt,
 	hasWallpaper = false,
+	noIndex = false,
 } = Astro.props;
 
 // apply a class to the body element to decide the height of the banner, only used for initial page load
@@ -511,8 +513,10 @@ const ogImageAlt = propsOgImageAlt ?? pageTitle;
 
     <!-- Font Setup (Astro Font API) -->
     <FontSetup />
+    {noIndex && <meta name="robots" content="noindex, nofollow" />}
   </head>
   <body
+    data-pagefind-ignore={noIndex ? "" : undefined}
     class="min-h-screen"
     class:list={[
       {

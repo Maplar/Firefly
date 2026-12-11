@@ -8,6 +8,7 @@ type PostData = {
 	published: Date;
 	updated?: Date;
 	draft: boolean;
+	note: boolean;
 	description: string;
 	image: string;
 	tags: string[];
@@ -61,12 +62,13 @@ type ContentCollection<T> = CollectionConfig<
 >;
 
 const postsCollection: ContentCollection<PostData> = defineCollection({
-	loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/posts" }),
+	loader: glob({ pattern: ["**/*.{md,mdx}", "!_templates/**"], base: "./src/content/posts" }),
 	schema: z.object({
 		title: z.string(),
 		published: z.date(),
 		updated: z.date().optional(),
 		draft: z.boolean().optional().default(false),
+		note: z.boolean().optional().default(false),
 		description: z.string().optional().default(""),
 		image: z.string().optional().default(""),
 		tags: z.array(z.string()).optional().default([]),

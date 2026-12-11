@@ -1,4 +1,7 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
 import { setMaxListeners } from "node:events";
+import matter from "gray-matter";
 import cloudflare from "@astrojs/cloudflare";
 import { unified } from "@astrojs/markdown-remark";
 import mdx from "@astrojs/mdx";
@@ -68,6 +71,45 @@ const adapter = process.env.CF_WORKERS
 	: undefined;
 
 // https://astro.build/config
+/** 收集标了 note: true 的知识库笔记页面路径，用于从 sitemap 中排除 */
+function collectNotePaths() {
+	const postsDir = "./src/content/posts";
+	const paths = new Set();
+	const walk = (dir) => {
+		let entries;
+		try {
+			entries = readdirSync(dir, { withFileTypes: true });
+		} catch {
+			return;
+		}
+		for (const entry of entries) {
+			if (entry.name.startsWith(".")) continue;
+			const full = join(dir, entry.name);
+			if (entry.isDirectory()) {
+				walk(full);
+				continue;
+			}
+			if (!/\.mdx?$/.test(entry.name)) continue;
+			let frontmatter;
+			try {
+				frontmatter = matter(readFileSync(full, "utf8")).data;
+			} catch {
+				continue;
+			}
+			if (frontmatter?.note !== true) continue;
+			const id = String(
+				frontmatter.slug ??
+					relative(postsDir, full).replace(/\\/g, "/").replace(/\.mdx?$/, ""),
+			).replace(/\/index$/, "");
+			paths.add(`/posts/${id}/`);
+		}
+	};
+	walk(postsDir);
+	return paths;
+}
+
+const notePagePaths = collectNotePaths();
+
 export default defineConfig({
 	site: siteConfig.site_url,
 
@@ -241,6 +283,9 @@ export default defineConfig({
 				// 根据页面开关配置过滤sitemap
 				const url = new URL(page);
 				const pathname = url.pathname;
+				if (notePagePaths.has(pathname)) {
+					return false;
+				}
 				if (pathname === "/dynamic/" && !siteConfig.pages.dynamic) {
 					return false;
 				}

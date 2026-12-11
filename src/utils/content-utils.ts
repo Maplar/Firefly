@@ -22,8 +22,15 @@ async function getRawSortedPosts() {
 	return sorted;
 }
 
+/** 全部文章（含知识库笔记），用于生成页面路由 */
+export function getAllPosts(): Promise<CollectionEntry<"posts">[]> {
+	return getRawSortedPosts();
+}
+
 export async function getSortedPosts(): Promise<CollectionEntry<"posts">[]> {
-	const sorted = await getRawSortedPosts();
+	const sorted = (await getRawSortedPosts()).filter(
+		(post) => post.data.note !== true,
+	);
 
 	for (let i = 1; i < sorted.length; i++) {
 		sorted[i].data.nextSlug = sorted[i - 1].id;
@@ -41,7 +48,9 @@ export type PostForList = {
 	data: CollectionEntry<"posts">["data"];
 };
 export async function getSortedPostsList(): Promise<PostForList[]> {
-	const sortedFullPosts = await getRawSortedPosts();
+	const sortedFullPosts = (await getRawSortedPosts()).filter(
+		(post) => post.data.note !== true,
+	);
 
 	// delete post.body
 	const sortedPostsList = sortedFullPosts.map((post) => ({
@@ -158,6 +167,7 @@ export type Tag = {
 
 export async function getTagList(): Promise<Tag[]> {
 	const allBlogPosts = await getCollection<"posts">("posts", ({ data }) => {
+		if (data.note === true) return false;
 		return import.meta.env.PROD ? data.draft !== true : true;
 	});
 
@@ -185,6 +195,7 @@ export type Category = {
 
 export async function getCategoryList(): Promise<Category[]> {
 	const allBlogPosts = await getCollection<"posts">("posts", ({ data }) => {
+		if (data.note === true) return false;
 		return import.meta.env.PROD ? data.draft !== true : true;
 	});
 	const count: { [key: string]: number } = {};
@@ -261,6 +272,7 @@ export async function getRelatedPosts(
 	maxCount = 5,
 ): Promise<PostForList[]> {
 	const allPosts = await getCollection<"posts">("posts", ({ data }) => {
+		if (data.note === true) return false;
 		return import.meta.env.PROD ? data.draft !== true : true;
 	});
 
