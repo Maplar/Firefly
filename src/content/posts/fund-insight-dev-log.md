@@ -6,7 +6,9 @@ image: ''
 tags: [开源, React, TypeScript, 本地优先]
 category: '项目'
 project: fund-insight
-draft: false 
+draft: false
+series: fund-insight
+seriesOrder: 1
 lang: ''
 ---
 
@@ -37,6 +39,10 @@ lang: ''
 ## 验证
 
 截至 2026-11-28：Vitest 43 个文件 / 457 项通过，`npm run build` 通过；E2E 9 条、手动录入 6 条。数字会随改动过期，仓库里有测试报告可以对照。
+
+## 比赛结果
+
+未入围 2026 Qoder 高校创造力大赛 LifeHack 赛道决赛。
 
 ## 现状
 
