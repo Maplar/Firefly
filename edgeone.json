@@ -1,9 +1,0 @@
-{
-  "redirects": [
-    {
-      "source": "maplar.cn/*",
-      "destination": "https://blog.maplar.cn",
-      "statusCode": 301
-    }
-  ]
-}
